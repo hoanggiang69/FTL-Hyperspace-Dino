@@ -1,0 +1,35 @@
+name: Build Hyperspace iOS (arm64)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: brew install cmake ninja swig pkg-config
+
+      - name: Configure CMake for iOS arm64
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Hyperspace
+        run: cmake --build build --config Release
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hyperspace-iOS-arm64
+          path: |
+            build/**/*.dylib
+            build/**/*.so
